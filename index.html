@@ -1,1 +1,112 @@
 
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Silk Road Hotel — Xonalarni bron qilish</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Yuqori menyu -->
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="index.html" class="logo">Silk Road <span>Hotel</span></a>
+      <nav>
+        <a href="#rooms-section" class="nav-link">Xonalar</a>
+        <a href="admin.html" class="btn-outline">Admin panel</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Qidiruv va filtrlash bo'limi -->
+  <section class="hero">
+    <div class="container">
+      <h1>Qulay xonani bir necha soniyada band qiling</h1>
+      <p>Sanalarni tanlang va bo‘sh xonalar narxini avtomatik hisoblang</p>
+
+      <form id="search-form" class="search-box">
+        <div class="input-group">
+          <label for="check-in">Kirish sanasi</label>
+          <input type="date" id="check-in" required>
+        </div>
+
+        <div class="input-group">
+          <label for="check-out">Chiqish sanasi</label>
+          <input type="date" id="check-out" required>
+        </div>
+
+        <div class="input-group">
+          <label for="guests">Mehmonlar soni</label>
+          <select id="guests">
+            <option value="1">1 kishi</option>
+            <option value="2" selected>2 kishi</option>
+            <option value="3">3 kishi</option>
+            <option value="4">4 kishi</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <label for="room-type">Xona toifasi</label>
+          <select id="room-type">
+            <option value="all">Barcha toifalar</option>
+            <option value="Standart">Standart</option>
+            <option value="Luxe">Luxe</option>
+            <option value="Family">Family</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn-primary search-btn">Qidirish</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Xonalar ro'yxati (JS orqali avtomatik to'ldiriladi) -->
+  <main id="rooms-section" class="container rooms-section">
+    <div class="section-header">
+      <h2>Mavjud xonalar</h2>
+      <span id="filter-status" class="status-badge">Barcha xonalar ko‘rsatilmoqda</span>
+    </div>
+
+    <div id="rooms-container" class="rooms-grid"></div>
+  </main>
+
+  <!-- Bron qilish modal oynasi -->
+  <div id="booking-modal" class="modal hidden">
+    <div class="modal-content">
+      <button type="button" id="close-modal" class="close-btn">&times;</button>
+      <h2 id="modal-room-title">Xonani bron qilish</h2>
+
+      <div class="booking-summary">
+        <p><strong>Sanalar:</strong> <span id="summary-dates">—</span></p>
+        <p><strong>Muddat:</strong> <span id="summary-nights">0</span> kecha</p>
+        <p class="total-line"><strong>Jami summa:</strong> <span id="summary-total">0 so‘m</span></p>
+      </div>
+
+      <form id="booking-form">
+        <input type="hidden" id="selected-room-id">
+
+        <div class="form-group">
+          <label for="guest-name">Ism va familiyangiz *</label>
+          <input type="text" id="guest-name" placeholder="Masalan: Sardor Alimov" required>
+        </div>
+
+        <div class="form-group">
+          <label for="guest-phone">Telefon raqamingiz *</label>
+          <input type="tel" id="guest-phone" placeholder="+998 90 123 45 67" required>
+        </div>
+
+        <div class="form-group">
+          <label for="guest-note">Qo‘shimcha izoh (ixtiyoriy)</label>
+          <textarea id="guest-note" rows="2" placeholder="Masalan: Kechki soat 22:00 da yetib boramiz"></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary full-width">Bronni tasdiqlash</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/booking.js"></script>
+</body>
+</html>
