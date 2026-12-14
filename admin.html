@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — Silk Road Hotel</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+  <!-- Yuqori menyu -->
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="index.html" class="logo">Silk Road <span>Admin</span></a>
+      <nav>
+        <a href="index.html" class="nav-link">← Mijoz sahifasi</a>
+        <button id="logout-btn" class="btn-outline hidden">Chiqish</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 1. Tizimga kirish oynasi -->
+  <section id="login-section" class="login-wrapper">
+    <div class="login-card">
+      <h2>Administrator kirishi</h2>
+      <p>Boshqaruv paneliga o‘tish uchun parolni kiriting</p>
+      <form id="login-form">
+        <div class="form-group">
+          <label for="admin-password">Parol (namuna: <code>admin123</code>)</label>
+          <input type="password" id="admin-password" placeholder="Parolni kiriting..." required>
+        </div>
+        <button type="submit" class="btn-primary full-width">Kirish</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 2. Asosiy boshqaruv paneli -->
+  <main id="admin-dashboard" class="container admin-main hidden">
+
+    <!-- Statistika kartochkalari -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">Jami xonalar</span>
+        <strong id="stat-rooms" class="stat-value">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Faol bronlar</span>
+        <strong id="stat-bookings" class="stat-value">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Joylashgan mehmonlar</span>
+        <strong id="stat-guests" class="stat-value">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Kutilayotgan tushum</span>
+        <strong id="stat-revenue" class="stat-value">0 so‘m</strong>
+      </div>
+    </section>
+
+    <!-- Kelib tushgan bronlar jadvali -->
+    <section class="panel-box">
+      <div class="panel-header">
+        <h2>Bronlar ro‘yxati</h2>
+        <span class="hint-text">Bekor qilingan bronlar xonani avtomatik bo‘shatadi</span>
+      </div>
+      <div class="table-responsive">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Bron ID</th>
+              <th>Xona</th>
+              <th>Mehmon va telefon</th>
+              <th>Sanalar</th>
+              <th>Jami summa</th>
+              <th>Holati</th>
+              <th>Amallar</th>
+            </tr>
+          </thead>
+          <tbody id="bookings-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Yangi xona qo'shish va xonalar boshqaruvi -->
+    <section class="panel-box">
+      <div class="panel-header">
+        <h2>Xonalarni boshqarish (CRUD)</h2>
+      </div>
+
+      <form id="add-room-form" class="add-room-grid">
+        <input type="text" id="room-number" placeholder="Xona № (masalan: 302)" required>
+        <input type="text" id="room-title" placeholder="Nomi (masalan: Qirollik Luxe)" required>
+        <select id="room-type">
+          <option value="Standart">Standart</option>
+          <option value="Luxe">Luxe</option>
+          <option value="Family">Family</option>
+        </select>
+        <input type="number" id="room-floor" placeholder="Qavat" min="1" max="20" required>
+        <input type="number" id="room-capacity" placeholder="Sig‘imi (kishi)" min="1" max="10" required>
+        <input type="number" id="room-price" placeholder="1 kecha narxi (so‘m)" min="50000" step="10000" required>
+        <input type="text" id="room-amenities" placeholder="Qulayliklar (vergul bilan: Wi-Fi, TV)" required>
+        <button type="submit" class="btn-primary">+ Xona qo‘shish</button>
+      </form>
+
+      <div class="table-responsive">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>№</th>
+              <th>Xona nomi</th>
+              <th>Toifa</th>
+              <th>Sig‘im / Qavat</th>
+              <th>Narxi</th>
+              <th>Holati</th>
+              <th>Boshqaruv</th>
+            </tr>
+          </thead>
+          <tbody id="rooms-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="js/admin.js"></script>
+</body>
+</html>
