@@ -6,6 +6,7 @@
   <title>Admin Panel (PMS) — Silk Road Hotel</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="css/enhancements.css">
   <!-- Firebase va Chart.js -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -41,6 +42,16 @@
 
   <!-- 2. Boshqaruv paneli -->
   <main id="admin-dashboard" class="container admin-main hidden">
+
+    <!-- Cloud va jonli bandlik holati -->
+    <div class="reviews-summary-bar" style="margin-bottom: 20px;">
+      <div id="admin-cloud-status" style="font-size: 0.9rem; font-weight: 600;">
+        ● Tizim holati tekshirilmoqda...
+      </div>
+      <div id="admin-occupancy-badge" class="review-room-tag" style="font-size: 0.88rem;">
+        Bugungi bandlik: 0%
+      </div>
+    </div>
 
     <!-- KPI Statistika -->
     <section class="stats-grid">
@@ -108,7 +119,7 @@
       </div>
 
       <form id="add-room-form" class="add-room-grid">
-        <input type="text" id="room-number" placeholder="Xona № (masalan: 303)" required>
+        <input type="text" id="room-number" placeholder="Xona № (masalan: 404)" required>
         <input type="text" id="room-title" placeholder="Nomi (masalan: Panoramali Luxe)" required>
         <select id="room-type">
           <option value="Standart">Standart</option>
@@ -137,6 +148,33 @@
             </tr>
           </thead>
           <tbody id="rooms-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tasdiqlangan mehmonlar sharhlari boshqaruvi -->
+    <section class="panel-box">
+      <div class="panel-header">
+        <div>
+          <h2>Tasdiqlangan mehmonlar sharhlari</h2>
+          <span class="hint-text">Mijoz sahifasida qoldirilgan baho va sharhlarni nazorat qilish</span>
+        </div>
+        <span id="admin-reviews-badge" class="review-room-tag">0 ta sharh</span>
+      </div>
+      <div class="table-responsive">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Bron ID</th>
+              <th>Mehmon</th>
+              <th>Xona</th>
+              <th>Reyting</th>
+              <th>Sharh matni</th>
+              <th>Sana</th>
+              <th>Boshqaruv</th>
+            </tr>
+          </thead>
+          <tbody id="reviews-tbody"></tbody>
         </table>
       </div>
     </section>
@@ -186,7 +224,126 @@
     </div>
   </div>
 
-  <script src="js/firebase-config.js"></script>
-  <script src="js/admin.js"></script>
+  <script src="js/firebase-config.js?v=3"></script>
+  <script src="js/admin.js?v=3"></script>
+  <script>
+    // Admin panel uchun sharhlar boshqaruvi, bandlik ko'rsatkichi va Telegram standart sozlamalari
+    (function initAdminExtras() {
+      function escapeHTML(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      // 1. Cloud holati va bugungi bandlik foizi
+      function updateCloudAndOccupancy() {
+        const cloudEl = document.getElementById("admin-cloud-status");
+        const occEl = document.getElementById("admin-occupancy-badge");
+        const allRooms = JSON.parse(localStorage.getItem("hotel_rooms") || "[]");
+        const allBookings = JSON.parse(localStorage.getItem("hotel_bookings") || "[]");
+        const today = new Date().toISOString().split("T")[0];
+
+        const activeToday = allBookings.filter(
+          (b) => b.status !== "cancelled" && today >= b.checkIn && today < b.checkOut
+        ).length;
+        const pct =
+          allRooms.length > 0 ? Math.min(100, Math.round((activeToday / allRooms.length) * 100)) : 0;
+
+        if (cloudEl) {
+          cloudEl.textContent =
+            typeof isFirebaseEnabled !== "undefined" && isFirebaseEnabled
+              ? "🟢 Firebase Cloud real-vaqt sinxronizatsiyasi faol"
+              : "🟡 Lokal rejim (Barcha qurilmalarni ulash uchun js/firebase-config.js ga Firebase kalitlarini kiriting)";
+        }
+        if (occEl) {
+          occEl.textContent = `Bugungi bandlik: ${pct}% (${activeToday}/${allRooms.length} xona)`;
+        }
+      }
+
+      // 2. Tasdiqlangan sharhlarni jadvalga chiqarish va o'chirish
+      function renderAdminReviews() {
+        const tbody = document.getElementById("reviews-tbody");
+        const badge = document.getElementById("admin-reviews-badge");
+        if (!tbody) return;
+
+        const reviews = JSON.parse(localStorage.getItem("hotel_reviews") || "[]");
+        if (badge) badge.textContent = `${reviews.length} ta sharh`;
+
+        if (reviews.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; opacity:0.7;">Hozircha sharhlar yo‘q</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = reviews
+          .slice()
+          .reverse()
+          .map((rv) => {
+            const stars = "★".repeat(Number(rv.rating || 5));
+            return `
+              <tr>
+                <td><code>${escapeHTML(rv.bookingId)}</code></td>
+                <td><strong>${escapeHTML(rv.guestName)}</strong></td>
+                <td>${escapeHTML(rv.roomNumber)}-xona</td>
+                <td style="color:#f59e0b; font-weight:700;">${stars} (${rv.rating}/5)</td>
+                <td style="max-width:280px;">${escapeHTML(rv.comment)}</td>
+                <td>${escapeHTML(rv.createdAt)}</td>
+                <td>
+                  <button type="button" class="btn-outline delete-review-btn" data-rev-id="${escapeHTML(rv.id)}" style="border-color:#dc2626; color:#dc2626; padding:4px 10px; font-size:0.8rem;">
+                    O‘chirish
+                  </button>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        tbody.querySelectorAll(".delete-review-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (!confirm("Ushbu sharhni o‘chirmoqchimisiz?")) return;
+            const idToDel = btn.dataset.revId;
+            const updated = JSON.parse(localStorage.getItem("hotel_reviews") || "[]").filter(
+              (r) => r.id !== idToDel
+            );
+            localStorage.setItem("hotel_reviews", JSON.stringify(updated));
+            if (typeof isFirebaseEnabled !== "undefined" && isFirebaseEnabled && typeof db !== "undefined" && db) {
+              db.ref("reviews/" + idToDel).remove();
+            }
+            renderAdminReviews();
+          });
+        });
+      }
+
+      // 3. Telegram maydonlarini avtomatik to'ldirish
+      function prefillTelegramFields() {
+        const savedTg = JSON.parse(localStorage.getItem("hotel_telegram_config") || "null");
+        const fallbackTg =
+          typeof DEFAULT_TELEGRAM_CONFIG !== "undefined" ? DEFAULT_TELEGRAM_CONFIG : null;
+        const cfg = savedTg || fallbackTg;
+        if (!cfg) return;
+
+        const tokenInput = document.getElementById("tg-token");
+        const chatInput = document.getElementById("tg-chat-id");
+        if (tokenInput && !tokenInput.value) tokenInput.value = cfg.botToken || "";
+        if (chatInput && !chatInput.value) chatInput.value = cfg.chatId || "";
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        updateCloudAndOccupancy();
+        renderAdminReviews();
+        prefillTelegramFields();
+        setInterval(updateCloudAndOccupancy, 4000);
+
+        if (typeof isFirebaseEnabled !== "undefined" && isFirebaseEnabled && typeof db !== "undefined" && db) {
+          db.ref("reviews").on("value", (snap) => {
+            const val = snap.val();
+            const list = val ? Object.values(val) : [];
+            localStorage.setItem("hotel_reviews", JSON.stringify(list));
+            renderAdminReviews();
+          });
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
