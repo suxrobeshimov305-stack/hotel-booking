@@ -1,30 +1,38 @@
-
 <!DOCTYPE html>
 <html lang="uz">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Silk Road Hotel — Xonalarni bron qilish</title>
+  <title>Silk Road Hotel — Onlayn bron qilish tizimi</title>
   <link rel="stylesheet" href="css/style.css">
+  <!-- Firebase va QR-kod kutubxonalari -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
 
-  <!-- Yuqori menyu -->
+  <!-- Yuqori navigatsiya paneli -->
   <header class="navbar">
     <div class="container nav-content">
       <a href="index.html" class="logo">Silk Road <span>Hotel</span></a>
-      <nav>
-        <a href="#rooms-section" class="nav-link">Xonalar</a>
+      <nav class="nav-actions">
+        <button type="button" id="currency-toggle" class="currency-btn" title="Valyutani almashtirish">
+          UZS (so‘m)
+        </button>
+        <button type="button" id="open-lookup-btn" class="nav-btn">Mening bronim</button>
+        <a href="#floor-map-section" class="nav-link">Qavatlar</a>
         <a href="admin.html" class="btn-outline">Admin panel</a>
       </nav>
     </div>
   </header>
 
-  <!-- Qidiruv va filtrlash bo'limi -->
+  <!-- Asosiy qidiruv bo'limi -->
   <section class="hero">
     <div class="container">
+      <div class="sync-indicator" id="sync-status">● Tizim onlayn</div>
       <h1>Qulay xonani bir necha soniyada band qiling</h1>
-      <p>Sanalarni tanlang va bo‘sh xonalar narxini avtomatik hisoblang</p>
+      <p>Sanalarni tanlang, qavatlar xaritasidan xona ko‘ring va QR-vaucherga ega bo‘ling</p>
 
       <form id="search-form" class="search-box">
         <div class="input-group">
@@ -62,26 +70,51 @@
     </div>
   </section>
 
-  <!-- Xonalar ro'yxati (JS orqali avtomatik to'ldiriladi) -->
+  <!-- Interaktiv qavatlar xaritasi (Shaxmatka) -->
+  <section id="floor-map-section" class="container floor-section">
+    <div class="section-header">
+      <div>
+        <h2>Interaktiv qavatlar xaritasi</h2>
+        <p class="sub-text">Tanlangan sanalar bo‘yicha xonalarning jonli holati (band qilish uchun bo‘sh xonani bosing)</p>
+      </div>
+      <div class="legend">
+        <span><i class="dot dot-free"></i> Bo‘sh</span>
+        <span><i class="dot dot-booked"></i> Band</span>
+        <span><i class="dot dot-clean"></i> Tozalanmoqda / Ta’mirda</span>
+      </div>
+    </div>
+    <div id="floor-map-container" class="floor-map-wrapper"></div>
+  </section>
+
+  <!-- Xonalar ro'yxati va tezkor qulaylik filtrlari -->
   <main id="rooms-section" class="container rooms-section">
     <div class="section-header">
       <h2>Mavjud xonalar</h2>
-      <span id="filter-status" class="status-badge">Barcha xonalar ko‘rsatilmoqda</span>
+      <span id="filter-status" class="status-badge">Yuklanmoqda...</span>
+    </div>
+
+    <div class="amenity-chips" id="amenity-chips">
+      <button type="button" class="chip active" data-amenity="all">Barchasi</button>
+      <button type="button" class="chip" data-amenity="Nonushta">Nonushtali</button>
+      <button type="button" class="chip" data-amenity="Balkon">Balkonli</button>
+      <button type="button" class="chip" data-amenity="Jakuzi">Jakuzili</button>
+      <button type="button" class="chip" data-amenity="Wi-Fi">Wi-Fi</button>
     </div>
 
     <div id="rooms-container" class="rooms-grid"></div>
   </main>
 
-  <!-- Bron qilish modal oynasi -->
+  <!-- 1. Bron qilish modal oynasi -->
   <div id="booking-modal" class="modal hidden">
     <div class="modal-content">
-      <button type="button" id="close-modal" class="close-btn">&times;</button>
+      <button type="button" class="close-btn" data-close="booking-modal">&times;</button>
       <h2 id="modal-room-title">Xonani bron qilish</h2>
 
       <div class="booking-summary">
-        <p><strong>Sanalar:</strong> <span id="summary-dates">—</span></p>
-        <p><strong>Muddat:</strong> <span id="summary-nights">0</span> kecha</p>
-        <p class="total-line"><strong>Jami summa:</strong> <span id="summary-total">0 so‘m</span></p>
+        <p><strong>Sanalar:</strong> <span id="summary-dates">—</span> (<span id="summary-nights">0</span> kecha)</p>
+        <p><strong>Asosiy xona narxi:</strong> <span id="summary-base">0</span></p>
+        <p id="discount-line" class="discount-text hidden"><strong>Chegirma:</strong> <span id="summary-discount">-0</span></p>
+        <p class="total-line"><strong>Jami to‘lov:</strong> <span id="summary-total">0</span></p>
       </div>
 
       <form id="booking-form">
@@ -93,8 +126,46 @@
         </div>
 
         <div class="form-group">
-          <label for="guest-phone">Telefon raqamingiz *</label>
-          <input type="tel" id="guest-phone" placeholder="+998 90 123 45 67" required>
+          <label for="guest-phone">Telefon raqamingiz * <small class="hint">(faqat raqam kiriting)</small></label>
+          <input
+            type="tel"
+            id="guest-phone"
+            class="phone-only-input"
+            inputmode="numeric"
+            autocomplete="tel"
+            placeholder="+998 90 123 45 67"
+            maxlength="17"
+            required
+          >
+        </div>
+
+        <!-- Qo'shimcha xizmatlar -->
+        <div class="form-group">
+          <label>Qo‘shimcha xizmatlar (ixtiyoriy)</label>
+          <div class="extras-list">
+            <label class="checkbox-item">
+              <input type="checkbox" class="extra-service" data-price="120000" value="Aeroportdan kutib olish">
+              <span>Aeroportdan kutib olish (+120 000 so‘m)</span>
+            </label>
+            <label class="checkbox-item">
+              <input type="checkbox" class="extra-service" data-price="100000" value="Qo‘shimcha karavot">
+              <span>Qo‘shimcha karavot (+100 000 so‘m)</span>
+            </label>
+            <label class="checkbox-item">
+              <input type="checkbox" class="extra-service" data-price="85000" value="Kechki ovqat to‘plami">
+              <span>Kechki ovqat to‘plami (+85 000 so‘m)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Promokod -->
+        <div class="form-group">
+          <label for="promo-code">Promokod (namuna: <code>SILK10</code> yoki <code>STUDENT15</code>)</label>
+          <div class="promo-row">
+            <input type="text" id="promo-code" placeholder="Promokodni kiriting">
+            <button type="button" id="apply-promo-btn" class="btn-outline">Qo‘llash</button>
+          </div>
+          <small id="promo-message" class="promo-msg"></small>
         </div>
 
         <div class="form-group">
@@ -102,11 +173,71 @@
           <textarea id="guest-note" rows="2" placeholder="Masalan: Kechki soat 22:00 da yetib boramiz"></textarea>
         </div>
 
-        <button type="submit" class="btn-primary full-width">Bronni tasdiqlash</button>
+        <button type="submit" class="btn-primary full-width">Bronni tasdiqlash va QR-chipta olish</button>
       </form>
     </div>
   </div>
 
+  <!-- 2. QR-kodli Elektron Vaucher oynasi -->
+  <div id="voucher-modal" class="modal hidden">
+    <div class="modal-content voucher-card" id="printable-voucher">
+      <button type="button" class="close-btn no-print" data-close="voucher-modal">&times;</button>
+      <div class="voucher-header">
+        <span class="voucher-badge">TASDIQLANGAN ELEKTRON VAUCHER</span>
+        <h2>Silk Road Hotel</h2>
+      </div>
+
+      <div class="voucher-body">
+        <div id="voucher-qr" class="qr-box"></div>
+        <div class="voucher-details">
+          <p><strong>Bron raqami:</strong> <span id="v-id" class="mono-code"></span></p>
+          <p><strong>Mehmon:</strong> <span id="v-guest"></span></p>
+          <p><strong>Telefon:</strong> <span id="v-phone"></span></p>
+          <p><strong>Xona:</strong> <span id="v-room"></span></p>
+          <p><strong>Sanalar:</strong> <span id="v-dates"></span></p>
+          <p><strong>Qo‘shimcha xizmatlar:</strong> <span id="v-extras">Yo‘q</span></p>
+          <p class="v-total"><strong>Jami to‘lov:</strong> <span id="v-total"></span></p>
+        </div>
+      </div>
+
+      <div class="voucher-actions no-print">
+        <button type="button" onclick="window.print()" class="btn-primary">Chop etish / PDF saqlash</button>
+        <button type="button" class="btn-outline" data-close="voucher-modal">Yopish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Mening bronimni tekshirish oynasi -->
+  <div id="lookup-modal" class="modal hidden">
+    <div class="modal-content">
+      <button type="button" class="close-btn" data-close="lookup-modal">&times;</button>
+      <h2>Mening bronimni tekshirish</h2>
+      <p class="sub-text" style="margin-bottom: 14px;">Bron raqami yoki telefon raqamingizni kiriting</p>
+
+      <form id="lookup-form">
+        <div class="form-group">
+          <label for="lookup-id">Bron ID (masalan: BK-48291)</label>
+          <input type="text" id="lookup-id" placeholder="BK-XXXXX">
+        </div>
+        <div class="form-group">
+          <label for="lookup-phone">Telefon raqamingiz</label>
+          <input
+            type="tel"
+            id="lookup-phone"
+            class="phone-only-input"
+            inputmode="numeric"
+            placeholder="+998 90 123 45 67"
+            maxlength="17"
+          >
+        </div>
+        <button type="submit" class="btn-primary full-width">Bronni topish</button>
+      </form>
+
+      <div id="lookup-result" class="lookup-result hidden"></div>
+    </div>
+  </div>
+
+  <script src="js/firebase-config.js"></script>
   <script src="js/booking.js"></script>
 </body>
 </html>
