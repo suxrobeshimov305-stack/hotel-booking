@@ -1,4 +1,4 @@
-// Silk Road Hotel — To'liq 3 tilli (UZ/RU/EN) tarjima, Tasdiqlangan Sharhlar va Admin Analitika
+// Silk Road Hotel — To'liq 3 tilli (UZ/RU/EN) tarjima va Tasdiqlangan Sharhlar
 (function initSilkRoadEnhancements() {
   const SEED_REVIEWS = [
     {
@@ -67,9 +67,10 @@
     });
   }
 
-  // =========================================================
-  // A. TO'LIQ 3 TILLI LUG'AT (UZ / RU / EN)
-  // =========================================================
+  function normKey(str) {
+    return String(str || "").replace(/[‘’`]/g, "'").trim();
+  }
+
   const TRANSLATIONS = {
     uz: {
       myBooking: "Mening bronim",
@@ -80,6 +81,7 @@
       checkIn: "Kirish sanasi",
       checkOut: "Chiqish sanasi",
       guests: "Mehmonlar soni",
+      guestOptions: ["1 kishi", "2 kishi", "3 kishi", "4 kishi"],
       roomType: "Xona toifasi",
       allTypes: "Barcha toifalar",
       searchBtn: "Qidirish",
@@ -98,8 +100,8 @@
       chipJacuzzi: "Jakuzili",
       bookNow: "Bron qilish",
       perNight: "/ kecha",
+      currencyUnit: "so‘m",
       topChoice: "Top tanlov",
-      reviewWord: "sharh",
       reviewsTitle: "Tasdiqlangan mehmonlar sharhlari",
       leaveReview: "✍️ Sharh qoldirish",
       verifiedBadge: "✓ Tasdiqlangan mehmon",
@@ -119,7 +121,7 @@
         "Komfort Standart Plus": "Komfort Standart Plus",
         "Panorama Luxe": "Panorama Luxe",
         "Biznes Luxe": "Biznes Luxe",
-        "Yorug‘ Studio Standart": "Yorug‘ Studio Standart",
+        "Yorug' Studio Standart": "Yorug‘ Studio Standart",
         "Royal Jakuzi Luxe": "Royal Jakuzi Luxe",
         "Registon View Luxe": "Registon View Luxe",
         "Gold Executive Luxe": "Gold Executive Luxe",
@@ -155,6 +157,7 @@
       checkIn: "Дата заезда",
       checkOut: "Дата выезда",
       guests: "Гости",
+      guestOptions: ["1 чел.", "2 чел.", "3 чел.", "4 чел."],
       roomType: "Категория номера",
       allTypes: "Все категории",
       searchBtn: "Найти номер",
@@ -173,8 +176,8 @@
       chipJacuzzi: "С джакузи",
       bookNow: "Забронировать",
       perNight: "/ ночь",
+      currencyUnit: "сум",
       topChoice: "Топ выбор",
-      reviewWord: "отзыв",
       reviewsTitle: "Отзывы проверенных гостей",
       leaveReview: "✍️ Оставить отзыв",
       verifiedBadge: "✓ Проверенный гость",
@@ -194,7 +197,7 @@
         "Komfort Standart Plus": "Комфорт Стандарт Плюс",
         "Panorama Luxe": "Панорама Люкс",
         "Biznes Luxe": "Бизнес Люкс",
-        "Yorug‘ Studio Standart": "Светлая Студия Стандарт",
+        "Yorug' Studio Standart": "Светлая Студия Стандарт",
         "Royal Jakuzi Luxe": "Роял Джакузи Люкс",
         "Registon View Luxe": "Люкс с видом на Регистан",
         "Gold Executive Luxe": "Голд Экзекьютив Люкс",
@@ -230,6 +233,7 @@
       checkIn: "Check-in Date",
       checkOut: "Check-out Date",
       guests: "Guests",
+      guestOptions: ["1 guest", "2 guests", "3 guests", "4 guests"],
       roomType: "Room Category",
       allTypes: "All Categories",
       searchBtn: "Search Rooms",
@@ -248,8 +252,8 @@
       chipJacuzzi: "Jacuzzi",
       bookNow: "Book Now",
       perNight: "/ night",
+      currencyUnit: "UZS",
       topChoice: "Top Choice",
-      reviewWord: "review",
       reviewsTitle: "Verified Guest Reviews",
       leaveReview: "✍️ Write a Review",
       verifiedBadge: "✓ Verified Guest",
@@ -269,7 +273,7 @@
         "Komfort Standart Plus": "Comfort Standard Plus",
         "Panorama Luxe": "Panorama Luxe",
         "Biznes Luxe": "Business Luxe",
-        "Yorug‘ Studio Standart": "Bright Studio Standard",
+        "Yorug' Studio Standart": "Bright Studio Standard",
         "Royal Jakuzi Luxe": "Royal Jacuzzi Luxe",
         "Registon View Luxe": "Registan View Luxe",
         "Gold Executive Luxe": "Gold Executive Luxe",
@@ -301,6 +305,11 @@
   let currentLang = localStorage.getItem("hotel_lang") || "uz";
   let isTranslatingDOM = false;
 
+  function getRoomsList() {
+    if (typeof rooms !== "undefined" && Array.isArray(rooms)) return rooms;
+    return JSON.parse(localStorage.getItem("hotel_rooms") || "[]");
+  }
+
   function getRoomRatingStats(roomId) {
     const matched = reviews.filter((r) => r.roomId === roomId);
     if (matched.length === 0) return { avg: "4.9", count: 0 };
@@ -308,13 +317,18 @@
     return { avg: (sum / matched.length).toFixed(1), count: matched.length };
   }
 
-  // Barcha dinamik xona kartochkalari, qulayliklar va qavatlar xaritasini tarjima qilish
+  function translateRoomTitle(rawTitle, t) {
+    const key = normKey(rawTitle);
+    return t.roomTitles[key] || rawTitle;
+  }
+
   function translateDynamicUI() {
     if (isTranslatingDOM) return;
     isTranslatingDOM = true;
 
     try {
       const t = TRANSLATIONS[currentLang] || TRANSLATIONS.uz;
+      const allRooms = getRoomsList();
 
       // 1. Filter status yozuvi
       const filterStatusEl = document.getElementById("filter-status");
@@ -329,39 +343,31 @@
         }
       }
 
-      // 2. Xona kartochkalari
+      // 2. Xona kartochkalarini to'g'ridan-to'g'ri xona bazasidan tarjima qilish
       const roomsContainer = document.getElementById("rooms-container");
       if (roomsContainer) {
         roomsContainer.querySelectorAll(".room-card").forEach((card) => {
           const bookBtn = card.querySelector(".open-book-btn");
           if (!bookBtn) return;
           const roomId = bookBtn.dataset.roomId;
+          const roomObj = allRooms.find((r) => r.id === roomId);
+
           bookBtn.textContent = t.bookNow;
 
-          const priceSpan = card.querySelector(".price span");
-          if (priceSpan) priceSpan.textContent = t.perNight;
-
-          // Xona sarlavhasi: "101-xona — Shinam Standart"
-          const h3 = card.querySelector("h3");
-          if (h3) {
-            if (!h3.dataset.origText) h3.dataset.origText = h3.textContent.trim();
-            const titleMatch = h3.dataset.origText.match(/^(\d+)-xona\s*[—-]\s*(.+)$/);
-            if (titleMatch) {
-              const num = titleMatch[1];
-              const uzTitle = titleMatch[2].trim();
-              const trTitle = t.roomTitles[uzTitle] || uzTitle;
-              h3.textContent = `${t.roomPrefix(num)} — ${trTitle}`;
-            }
+          const priceEl = card.querySelector(".price");
+          if (priceEl && roomObj && typeof formatMoney === "function") {
+            const formatted = formatMoney(roomObj.price).replace("so‘m", t.currencyUnit);
+            priceEl.innerHTML = `${formatted} <span>${t.perNight}</span>`;
           }
 
-          // Sig'im va qavat: "Sig‘imi: 2 kishi • 1-qavat"
+          const h3 = card.querySelector("h3");
+          if (h3 && roomObj) {
+            h3.textContent = `${t.roomPrefix(roomObj.number)} — ${translateRoomTitle(roomObj.title, t)}`;
+          }
+
           const metaEl = card.querySelector(".room-meta");
-          if (metaEl) {
-            if (!metaEl.dataset.origText) metaEl.dataset.origText = metaEl.textContent.trim();
-            const metaMatch = metaEl.dataset.origText.match(/(\d+)\s*kishi\s*•\s*(\d+)-qavat/);
-            if (metaMatch) {
-              metaEl.textContent = t.roomMeta(metaMatch[1], metaMatch[2]);
-            }
+          if (metaEl && roomObj) {
+            metaEl.textContent = t.roomMeta(roomObj.capacity, roomObj.floor);
           }
 
           // Reyting nishoni
@@ -388,12 +394,13 @@
             pill.textContent = `★ ${stats.avg} • ${t.topChoice}`;
           }
 
-          // Qulayliklar (Konditsioner, Nonushta, Ish stoli...)
-          card.querySelectorAll(".amenities li").forEach((li) => {
-            if (!li.dataset.origText) li.dataset.origText = li.textContent.trim();
-            const origAm = li.dataset.origText;
-            li.textContent = t.amenities[origAm] || origAm;
-          });
+          // Qulayliklar ro'yxati
+          const ul = card.querySelector(".amenities");
+          if (ul && roomObj) {
+            ul.innerHTML = (roomObj.amenities || [])
+              .map((item) => `<li>${t.amenities[normKey(item)] || item}</li>`)
+              .join("");
+          }
         });
       }
 
@@ -401,31 +408,31 @@
       const floorContainer = document.getElementById("floor-map-container");
       if (floorContainer) {
         floorContainer.querySelectorAll(".floor-label").forEach((lbl) => {
-          if (!lbl.dataset.origText) lbl.dataset.origText = lbl.textContent.trim();
-          const fm = lbl.dataset.origText.match(/^(\d+)-qavat$/);
-          if (fm) lbl.textContent = t.floorLabel(fm[1]);
+          const digits = lbl.textContent.replace(/\D/g, "");
+          if (digits) lbl.textContent = t.floorLabel(digits);
         });
 
         floorContainer.querySelectorAll(".room-tile").forEach((tile) => {
           const strongEl = tile.querySelector("strong");
-          if (strongEl) {
-            if (!strongEl.dataset.origText) strongEl.dataset.origText = strongEl.textContent.trim();
-            const sm = strongEl.dataset.origText.match(/^(\d+)-xona\s*\((.+)\)$/);
-            if (sm) strongEl.textContent = `${t.roomPrefix(sm[1])} (${sm[2]})`;
+          const spanEl = tile.querySelector("span");
+          const roomNumMatch = strongEl ? strongEl.textContent.match(/(\d+)/) : null;
+          const roomObj = roomNumMatch
+            ? allRooms.find((r) => String(r.number) === roomNumMatch[1])
+            : null;
+
+          if (strongEl && roomObj) {
+            strongEl.textContent = `${t.roomPrefix(roomObj.number)} (${roomObj.type})`;
           }
 
-          const spanEl = tile.querySelector("span");
-          if (spanEl) {
-            if (!spanEl.dataset.origText) spanEl.dataset.origText = spanEl.textContent.trim();
-            const origState = spanEl.dataset.origText;
-            if (origState.startsWith("Bo‘sh • ")) {
-              spanEl.textContent = origState.replace("Bo‘sh", t.free);
-            } else if (origState === "Band qilingan") {
+          if (spanEl && roomObj) {
+            if (tile.classList.contains("tile-free") && typeof formatMoney === "function") {
+              const pr = formatMoney(roomObj.price).replace("so‘m", t.currencyUnit);
+              spanEl.textContent = `${t.free} • ${pr}`;
+            } else if (tile.classList.contains("tile-booked")) {
               spanEl.textContent = t.bookedLong;
-            } else if (origState === "Tozalanmoqda") {
-              spanEl.textContent = t.cleaning;
-            } else if (origState === "Ta’mirda") {
-              spanEl.textContent = t.maintenance;
+            } else if (tile.classList.contains("tile-clean")) {
+              spanEl.textContent =
+                roomObj.status === "cleaning" ? t.cleaning : t.maintenance;
             }
           }
         });
@@ -460,6 +467,12 @@
     setText('label[for="room-type"]', t.roomType);
     setText('#room-type option[value="all"]', t.allTypes);
     setText(".search-btn", t.searchBtn);
+
+    const guestOpts = document.querySelectorAll("#guests option");
+    guestOpts.forEach((opt, i) => {
+      if (t.guestOptions[i]) opt.textContent = t.guestOptions[i];
+    });
+
     setText("#floor-map-section h2", t.floorTitle);
     setText("#floor-map-section .sub-text", t.floorSub);
     setText("#rooms-section .section-header h2", t.availRooms);
@@ -485,9 +498,7 @@
     setText("#location-sub", t.locationSub);
     setText("#open-gmaps-link", t.openMaps);
 
-    // Diqqatga sazovor joylar tarjimasi
-    const landmarkItems = document.querySelectorAll(".landmarks-list .landmark-item");
-    landmarkItems.forEach((item, idx) => {
+    document.querySelectorAll(".landmarks-list .landmark-item").forEach((item, idx) => {
       if (t.landmarks[idx]) {
         const st = item.querySelector("strong");
         const sp = item.querySelector("span");
@@ -499,7 +510,6 @@
     const aiLauncherSpan = document.querySelector("#ai-chat-launcher span:last-child");
     if (aiLauncherSpan) aiLauncherSpan.textContent = t.aiBtn;
 
-    // Filtr statusi qayta yozilishi uchun asl matnni yangilash
     if (typeof filterRooms === "function") {
       const fStatus = document.getElementById("filter-status");
       if (fStatus) delete fStatus.dataset.origText;
@@ -514,7 +524,6 @@
     btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
   });
 
-  // Xonalar yoki qavatlar qayta chizilganda avtomatik tarjima qilish
   ["rooms-container", "floor-map-container"].forEach((id) => {
     const el = document.getElementById(id);
     if (el) {
@@ -523,9 +532,7 @@
     }
   });
 
-  // =========================================================
-  // B. TASDIQLANGAN MEHMONLAR SHARHLARI VA MODAL
-  // =========================================================
+  // Tasdiqlangan mehmonlar sharhlari
   function renderReviewsSection() {
     const grid = document.getElementById("reviews-grid");
     if (!grid) return;
@@ -547,7 +554,7 @@
       .reverse()
       .map((rv) => {
         const stars = "★".repeat(Number(rv.rating || 5)) + "☆".repeat(5 - Number(rv.rating || 5));
-        const trRoomTitle = t.roomTitles[rv.roomTitle] || rv.roomTitle || "";
+        const trRoomTitle = translateRoomTitle(rv.roomTitle, t);
         return `
           <article class="review-card">
             <div>
@@ -645,6 +652,6 @@
   window.addEventListener("DOMContentLoaded", () => {
     setTimeout(() => {
       applyLanguage(currentLang);
-    }, 50);
+    }, 30);
   });
 })();
