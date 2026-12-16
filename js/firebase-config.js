@@ -104,7 +104,8 @@ const DEFAULT_ROOMS = [
     amenities: ["Nonushta", "Jakuzi", "Balkon", "Wi-Fi"]
   }
 ];
-// Tungi / Kunduzgi rejimni boshqarish
+
+// Tungi / Kunduzgi rejimni boshqarish (barcha sahifalarda avtomatik ishlaydi)
 (function initThemeToggle() {
   const savedTheme = localStorage.getItem("hotel_theme") || "light";
   document.documentElement.setAttribute("data-theme", savedTheme);
