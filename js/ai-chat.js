@@ -1,6 +1,5 @@
-// Silk Road Hotel — AI Konsyerj Yordamchi
+// Silk Road Hotel — AI Konsyerj Yordamchi (Muqobil xona tavsiyasi + Gemini API)
 (function initHotelAIChat() {
-  // Chat interfeysini sahifaga avtomatik joylashtirish
   const widgetHTML = `
     <button type="button" id="ai-chat-launcher" class="ai-chat-launcher" title="AI Yordamchi bilan suhbat">
       <span class="ai-online-dot"></span>
@@ -22,7 +21,7 @@
       <div id="ai-settings-bar" class="ai-settings-bar hidden">
         <div><strong>Google Gemini API kaliti (ixtiyoriy):</strong></div>
         <div class="ai-settings-row">
-          <input type="password" id="ai-api-key-input" placeholder="AIzaSy... (bo'sh qolsa ichki AI ishlaydi)">
+          <input type="password" id="ai-api-key-input" placeholder="API kalitni kiriting...">
           <button type="button" id="ai-save-key-btn" class="btn-primary" style="padding:5px 10px; font-size:0.78rem;">Saqlash</button>
         </div>
       </div>
@@ -58,18 +57,20 @@
   const settingsBar = document.getElementById("ai-settings-bar");
   const apiKeyInput = document.getElementById("ai-api-key-input");
   const saveKeyBtn = document.getElementById("ai-save-key-btn");
+  const modeLabel = document.getElementById("ai-mode-label");
   const messagesBox = document.getElementById("ai-chat-messages");
   const chatForm = document.getElementById("ai-chat-form");
   const chatInput = document.getElementById("ai-chat-input");
 
   const savedKey = localStorage.getItem("hotel_gemini_api_key") || "";
-  if (savedKey) apiKeyInput.value = savedKey;
+  if (savedKey) {
+    apiKeyInput.value = savedKey;
+    modeLabel.textContent = "● Gemini AI ulangan";
+  }
 
   launcher.addEventListener("click", () => {
     chatWindow.classList.toggle("hidden");
-    if (!chatWindow.classList.contains("hidden")) {
-      chatInput.focus();
-    }
+    if (!chatWindow.classList.contains("hidden")) chatInput.focus();
   });
 
   closeBtn.addEventListener("click", () => chatWindow.classList.add("hidden"));
@@ -79,19 +80,17 @@
     const val = apiKeyInput.value.trim();
     localStorage.setItem("hotel_gemini_api_key", val);
     settingsBar.classList.add("hidden");
+    modeLabel.textContent = val ? "● Gemini AI ulangan" : "● Onlayn • Mehmonxona yordamchisi";
     appendMessage(
       val
-        ? "Gemini AI API kaliti saqlandi! Endi sun’iy intellekt rejimi faol."
+        ? "Gemini API kaliti saqlandi! Endi erkin savollarga ham AI javob beradi."
         : "API kalit o‘chirildi. Ichki mehmonxona AI yordamchisi faol.",
       "bot"
     );
   });
 
   function escapeHTML(str) {
-    return str
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
+    return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
 
   function appendMessage(htmlContent, sender = "bot", actionRooms = []) {
@@ -118,7 +117,6 @@
     return msgDiv;
   }
 
-  // Jonli mehmonxona ma'lumotlariga asoslangan aqlli javob generatori
   function generateLocalHotelReply(question) {
     const q = question.toLowerCase().trim();
     const checkIn = checkInInput ? checkInInput.value : "";
@@ -133,7 +131,7 @@
         (typeof isRoomAvailable === "function" ? isRoomAvailable(r.id, checkIn, checkOut) : true)
     );
 
-    // 1. Bron ID bo'yicha tekshirish (masalan: BK-11064)
+    // 1. Bron ID bo'yicha tekshirish
     const idMatch = q.match(/bk-\d+/i);
     if (idMatch) {
       const searchId = idMatch[0].toUpperCase();
@@ -155,9 +153,7 @@
             `• <strong>Holati:</strong> ${st}`
         };
       }
-      return {
-        text: `<strong>${searchId}</strong> raqamli bron topilmadi. Raqam to‘g‘ri kiritilganini tekshiring.`
-      };
+      return { text: `<strong>${searchId}</strong> raqamli bron topilmadi.` };
     }
 
     // 2. Salomlashish
@@ -169,37 +165,35 @@
       };
     }
 
-    // 3. Promokod va chegirmalar
+    // 3. Promokodlar
     if (q.includes("promo") || q.includes("chegirma") || q.includes("skidka") || q.includes("aksiya")) {
       return {
         text:
-          `Hozirda amal qilayotgan promokodlar:<br>` +
-          `• <code>SILK10</code> — <strong>10% chegirma</strong> (barcha mehmonlar uchun)<br>` +
+          `Amaldagi promokodlar:<br>` +
+          `• <code>SILK10</code> — <strong>10% chegirma</strong><br>` +
           `• <code>STUDENT15</code> — <strong>15% chegirma</strong> (talabalar uchun)<br>` +
-          `• <code>VIP20</code> — <strong>20% chegirma</strong><br><br>` +
-          `Bron qilish oynasida promokodni kiritib «Qo‘llash» tugmasini bosing.`
+          `• <code>VIP20</code> — <strong>20% chegirma</strong>`
       };
     }
 
-    // 4. Eng arzon / eng qimmat / umumiy narxlar
+    // 4. Narxlar
     if (q.includes("arzon") || q.includes("qimmat") || q.includes("narx") || q.includes("qancha")) {
       if (freeRooms.length === 0) {
-        return { text: "Tanlangan sanalarda bo‘sh xonalar qolmagan, boshqa sanalarni tanlab ko‘ring." };
+        return { text: "Tanlangan sanalarda bo‘sh xonalar qolmagan." };
       }
       const sorted = [...freeRooms].sort((a, b) => a.price - b.price);
       const cheapest = sorted[0];
       const expensive = sorted[sorted.length - 1];
       return {
         text:
-          `Tanlangan sanalardagi narxlar (1 kecha uchun):<br>` +
+          `Tanlangan sanalardagi narxlar (1 kecha):<br>` +
           `• <strong>Eng hamyonbop:</strong> ${cheapest.number}-xona (${cheapest.title}) — <strong>${priceFn(cheapest.price)}</strong><br>` +
-          `• <strong>Eng hashamatli:</strong> ${expensive.number}-xona (${expensive.title}) — <strong>${priceFn(expensive.price)}</strong><br><br>` +
-          `Tepadagi tugma orqali narxlarni <strong>UZS / USD</strong> da ko‘rishingiz mumkin.`,
+          `• <strong>Eng hashamatli:</strong> ${expensive.number}-xona (${expensive.title}) — <strong>${priceFn(expensive.price)}</strong>`,
         rooms: [cheapest]
       };
     }
 
-    // 5. Toifalar bo'yicha (Standart, Luxe, Family)
+    // 5. Toifalar bo'yicha (muqobil variant tavsiyasi bilan)
     if (q.includes("luxe") || q.includes("lyuks") || q.includes("standart") || q.includes("family") || q.includes("oilaviy")) {
       let targetType = "Standart";
       if (q.includes("luxe") || q.includes("lyuks")) targetType = "Luxe";
@@ -207,8 +201,21 @@
 
       const matched = freeRooms.filter((r) => r.type === targetType);
       if (matched.length === 0) {
+        const alternatives = [...freeRooms].sort((a, b) => b.capacity - a.capacity).slice(0, 2);
+        if (alternatives.length > 0) {
+          const altText = alternatives
+            .map((r) => `• <strong>${r.number}-xona</strong> (${r.title}, ${r.capacity} kishilik) — ${priceFn(r.price)}/kecha`)
+            .join("<br>");
+          return {
+            text:
+              `Hozircha tanlangan sanalarda bo‘sh <strong>${targetType}</strong> xona band.<br><br>` +
+              `Muqobil variant sifatida quyidagi bo‘sh xonalarni tavsiya qilaman:<br>${altText}`,
+            rooms: alternatives
+          };
+        }
         return { text: `Hozircha tanlangan sanalarda bo‘sh <strong>${targetType}</strong> xona mavjud emas.` };
       }
+
       const list = matched
         .map((r) => `• <strong>${r.number}-xona</strong> (${r.title}) — ${priceFn(r.price)}/kecha`)
         .join("<br>");
@@ -218,10 +225,10 @@
       };
     }
 
-    // 6. Bo'sh xonalar ro'yxati
+    // 6. Bo'sh xonalar
     if (q.includes("bo'sh") || q.includes("bosh") || q.includes("mavjud") || q.includes("xona")) {
       if (freeRooms.length === 0) {
-        return { text: "Afsuski, tanlangan sanalarda barcha xonalar band qilingan." };
+        return { text: "Afsuski, tanlangan sanalarda barcha xonalar band." };
       }
       const list = freeRooms
         .map((r) => `• <strong>${r.number}-xona</strong> (${r.type}) — ${priceFn(r.price)}`)
@@ -232,91 +239,83 @@
       };
     }
 
-    // 7. Qulayliklar va qo'shimcha xizmatlar
+    // 7. Qulayliklar
     if (
       q.includes("nonushta") ||
       q.includes("jakuzi") ||
       q.includes("balkon") ||
       q.includes("xizmat") ||
       q.includes("aeroport") ||
-      q.includes("wifi") ||
-      q.includes("wi-fi")
+      q.includes("wifi")
     ) {
       const breakfastRooms = freeRooms.filter((r) =>
         (r.amenities || []).some((a) => a.toLowerCase().includes("nonushta"))
       );
       return {
         text:
-          `Mehmonxonamizda barcha xonalarda bepul <strong>Wi-Fi</strong> mavjud. Nonushtali bo‘sh xonalar: <strong>${breakfastRooms.length} ta</strong>.<br><br>` +
-          `Bron paytida quyidagi <strong>qo‘shimcha xizmatlarni</strong> tanlashingiz mumkin:<br>` +
-          `• Aeroportdan kutib olish (+120 000 so‘m)<br>` +
-          `• Qo‘shimcha karavot (+100 000 so‘m)<br>` +
-          `• Kechki ovqat to‘plami (+85 000 so‘m)`,
+          `Barcha xonalarda bepul <strong>Wi-Fi</strong> bor. Nonushtali bo‘sh xonalar: <strong>${breakfastRooms.length} ta</strong>.<br><br>` +
+          `Qo‘shimcha xizmatlar: aeroportdan kutib olish (+120 000 so‘m), qo‘shimcha karavot (+100 000 so‘m), kechki ovqat (+85 000 so‘m).`,
         rooms: breakfastRooms.slice(0, 2)
       };
     }
 
-    // 8. Check-in / Check-out vaqtlari va aloqa
-    if (q.includes("soat") || q.includes("vaqt") || q.includes("check") || q.includes("kirish") || q.includes("chiqish") || q.includes("manzil")) {
+    // 8. Vaqt va tartib
+    if (q.includes("soat") || q.includes("vaqt") || q.includes("check") || q.includes("kirish") || q.includes("chiqish")) {
       return {
         text:
           `<strong>Silk Road Hotel</strong> tartibi:<br>` +
-          `• <strong>Kirish (Check-in):</strong> soat 14:00 dan boshlab<br>` +
+          `• <strong>Kirish (Check-in):</strong> soat 14:00 dan<br>` +
           `• <strong>Chiqish (Check-out):</strong> soat 12:00 gacha<br>` +
-          `• <strong>Resepshn:</strong> 24/7 tunu-kun ishlaydi<br>` +
-          `• Bron tasdiqlangach sizga <strong>QR-kodli elektron vaucher</strong> taqdim etiladi.`
+          `• <strong>Resepshn:</strong> 24/7 tunu-kun ishlaydi`
       };
     }
 
-    // Standart universal javob
     return {
       text:
-        `Savolingiz uchun rahmat! Hozirda <strong>${freeRooms.length} ta bo‘sh xonamiz</strong> bor.<br>` +
-        `Aniqroq yordam olish uchun quyidagilardan birini so‘rang:<br>` +
+        `Hozirda <strong>${freeRooms.length} ta bo‘sh xonamiz</strong> bor. Quyidagilardan birini so‘rashingiz mumkin:<br>` +
         `• <em>«Qaysi xonalar bo‘sh?»</em><br>` +
         `• <em>«Eng arzon narx qancha?»</em><br>` +
-        `• <em>«Promokod bormi?»</em><br>` +
-        `• Yoki bron raqamingizni yozing (masalan: <code>BK-11064</code>).`
+        `• <em>«Promokod bormi?»</em> yoki bron ID raqamingiz (<code>BK-...</code>).`
     };
   }
 
-  // Ixtiyoriy Google Gemini API so'rovi
   async function askGeminiAPI(userPrompt, apiKey) {
     const allRooms = typeof rooms !== "undefined" ? rooms : [];
     const systemContext =
       `Sen "Silk Road Hotel" mehmonxonasining o'zbek tilidagi muloyim AI konsyerjisan. ` +
-      `Qisqa, aniq va foydali javob ber. Mehmonxona xonalari ro'yxati: ${JSON.stringify(
+      `Qisqa, aniq va foydali javob ber. Xonalar: ${JSON.stringify(
         allRooms.map((r) => ({
           xona: r.number,
           nomi: r.title,
           toifa: r.type,
-          qavat: r.floor,
           sigimi: r.capacity,
           narxi_uzs: r.price,
           holati: r.status,
           qulayliklar: r.amenities
         }))
-      )}. Promokodlar: SILK10 (10%), STUDENT15 (15%), VIP20 (20%). ` +
-      `Check-in 14:00, Check-out 12:00. Mijoz savoli: ${userPrompt}`;
+      )}. Promokodlar: SILK10 (10%), STUDENT15 (15%), VIP20 (20%). Check-in 14:00, Check-out 12:00. Savol: ${userPrompt}`;
 
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
-        apiKey
-      )}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: systemContext }] }]
-        })
+    const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+    for (const model of models) {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(
+          apiKey
+        )}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: systemContext }] }]
+          })
+        }
+      );
+      if (res.ok) {
+        const data = await res.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (rawText) return escapeHTML(rawText).replace(/\n/g, "<br>");
       }
-    );
-
-    if (!res.ok) throw new Error("API xatosi");
-    const data = await res.json();
-    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!rawText) throw new Error("Bo'sh javob");
-    return escapeHTML(rawText).replace(/\n/g, "<br>");
+    }
+    throw new Error("Gemini API ulanmadi");
   }
 
   async function handleUserMessage(text) {
@@ -331,7 +330,7 @@
         const aiText = await askGeminiAPI(text, apiKey);
         typingBubble.innerHTML = aiText;
       } else {
-        await new Promise((r) => setTimeout(r, 350));
+        await new Promise((r) => setTimeout(r, 300));
         const localReply = generateLocalHotelReply(text);
         typingBubble.remove();
         appendMessage(localReply.text, "bot", localReply.rooms || []);
