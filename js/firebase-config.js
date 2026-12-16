@@ -105,6 +105,12 @@ const DEFAULT_ROOMS = [
   }
 ];
 
+// Standart Telegram bot sozlamalari (barcha telefon va qurilmalardan ishlashi uchun)
+const DEFAULT_TELEGRAM_CONFIG = {
+  botToken: "9100356229:AAFLxWiYjnVRzFHidYA8MpSN4b_OuY627Zc",
+  chatId: "6661796377"
+};
+
 // Tungi / Kunduzgi rejimni boshqarish (barcha sahifalarda avtomatik ishlaydi)
 (function initThemeToggle() {
   const savedTheme = localStorage.getItem("hotel_theme") || "light";
