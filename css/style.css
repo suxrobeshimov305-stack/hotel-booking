@@ -23,15 +23,20 @@ body {
 }
 
 .container {
-  max-width: 1140px;
+  max-width: 1160px;
   margin: 0 auto;
   padding: 0 20px;
 }
 
+.hidden {
+  display: none !important;
+}
+
+/* Navbar */
 .navbar {
   background: var(--white);
   border-bottom: 1px solid var(--border);
-  padding: 16px 0;
+  padding: 14px 0;
   position: sticky;
   top: 0;
   z-index: 100;
@@ -41,6 +46,8 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .logo {
@@ -54,13 +61,46 @@ body {
   color: var(--primary);
 }
 
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
 .nav-link {
-  margin-right: 20px;
   text-decoration: none;
   color: var(--text-dark);
   font-weight: 500;
+  font-size: 0.95rem;
 }
 
+.nav-btn {
+  background: none;
+  border: none;
+  color: var(--text-dark);
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.nav-btn:hover,
+.nav-link:hover {
+  color: var(--primary);
+}
+
+.currency-btn {
+  background: #eff6ff;
+  color: var(--primary);
+  border: 1px solid #bfdbfe;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+/* Tugmalar */
 .btn-primary {
   background: var(--primary);
   color: var(--white);
@@ -79,11 +119,13 @@ body {
 .btn-outline {
   border: 1px solid var(--primary);
   color: var(--primary);
+  background: var(--white);
   padding: 8px 14px;
   border-radius: 8px;
   text-decoration: none;
   font-weight: 600;
   font-size: 0.9rem;
+  cursor: pointer;
 }
 
 .full-width {
@@ -92,21 +134,32 @@ body {
   font-size: 1rem;
 }
 
+/* Hero & Qidiruv */
 .hero {
   background: linear-gradient(135deg, #1e3a8a, #2563eb);
   color: var(--white);
-  padding: 60px 0 70px;
+  padding: 50px 0 65px;
   text-align: center;
 }
 
+.sync-indicator {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.16);
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  margin-bottom: 12px;
+  color: #bbf7d0;
+}
+
 .hero h1 {
-  font-size: 2.1rem;
-  margin-bottom: 10px;
+  font-size: 2.05rem;
+  margin-bottom: 8px;
 }
 
 .hero p {
-  opacity: 0.9;
-  margin-bottom: 30px;
+  opacity: 0.92;
+  margin-bottom: 28px;
 }
 
 .search-box {
@@ -143,15 +196,126 @@ body {
   height: 42px;
 }
 
+/* Qavatlar xaritasi (Shaxmatka) */
+.floor-section {
+  padding-top: 40px;
+}
+
+.sub-text {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.legend {
+  display: flex;
+  gap: 16px;
+  font-size: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.dot {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+
+.dot-free { background: #16a34a; }
+.dot-booked { background: #dc2626; }
+.dot-clean { background: #d97706; }
+
+.floor-map-wrapper {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.floor-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed var(--border);
+}
+
+.floor-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.floor-label {
+  min-width: 85px;
+  font-weight: 700;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.floor-rooms {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.room-tile {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  min-width: 135px;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.room-tile strong {
+  display: block;
+  font-size: 0.95rem;
+}
+
+.room-tile span {
+  font-size: 0.78rem;
+}
+
+.tile-free {
+  background: #f0fdf4;
+  border-color: #86efac;
+  color: #166534;
+}
+
+.tile-free:hover {
+  transform: translateY(-2px);
+  background: #dcfce7;
+}
+
+.tile-booked {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+  cursor: not-allowed;
+}
+
+.tile-clean {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #92400e;
+  cursor: not-allowed;
+}
+
+/* Xonalar bo'limi */
 .rooms-section {
-  padding: 50px 20px;
+  padding: 40px 20px 60px;
 }
 
 .section-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 25px;
+  margin-bottom: 18px;
   flex-wrap: wrap;
   gap: 10px;
 }
@@ -165,9 +329,32 @@ body {
   font-weight: 600;
 }
 
+.amenity-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.chip {
+  background: var(--white);
+  border: 1px solid var(--border);
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.chip.active {
+  background: var(--primary);
+  color: var(--white);
+  border-color: var(--primary);
+}
+
 .rooms-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   gap: 24px;
 }
 
@@ -187,54 +374,63 @@ body {
   transform: translateY(-4px);
 }
 
+.room-img-wrap {
+  position: relative;
+  height: 185px;
+  background: linear-gradient(135deg, #cbd5e1, #94a3b8);
+}
+
+.room-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .room-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
   background: #0f172a;
   color: var(--white);
-  padding: 6px 14px;
-  font-size: 0.8rem;
-  font-weight: 600;
+  padding: 4px 11px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
 }
 
-.badge-lux {
-  background: #b45309;
-}
-
-.badge-family {
-  background: #047857;
-}
+.badge-lux { background: #b45309; }
+.badge-family { background: #047857; }
 
 .room-body {
-  padding: 20px;
+  padding: 18px 20px 20px;
 }
 
 .room-body h3 {
-  font-size: 1.2rem;
-  margin-bottom: 6px;
+  font-size: 1.18rem;
+  margin-bottom: 5px;
 }
 
 .room-meta {
   color: var(--text-muted);
-  font-size: 0.9rem;
-  margin-bottom: 14px;
+  font-size: 0.88rem;
+  margin-bottom: 12px;
 }
 
 .amenities {
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 20px;
+  gap: 7px;
+  margin-bottom: 18px;
 }
 
 .amenities li {
   background: var(--bg-light);
   border: 1px solid var(--border);
-  padding: 4px 10px;
+  padding: 3px 9px;
   border-radius: 6px;
-  font-size: 0.8rem;
-  color: var(--text-dark);
+  font-size: 0.78rem;
 }
 
 .room-footer {
@@ -242,11 +438,11 @@ body {
   justify-content: space-between;
   align-items: center;
   border-top: 1px solid var(--border);
-  padding-top: 15px;
+  padding-top: 14px;
 }
 
 .price {
-  font-size: 1.15rem;
+  font-size: 1.12rem;
   font-weight: 700;
   color: var(--primary);
 }
@@ -267,34 +463,33 @@ body {
   color: var(--text-muted);
 }
 
-/* Modal oyna */
+/* Modal oynalar */
 .modal {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.6);
+  background: rgba(15, 23, 42, 0.65);
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 20px;
+  padding: 16px;
   z-index: 200;
-}
-
-.modal.hidden {
-  display: none;
+  overflow-y: auto;
 }
 
 .modal-content {
   background: var(--white);
   width: 100%;
-  max-width: 460px;
+  max-width: 490px;
+  max-height: 92vh;
+  overflow-y: auto;
   border-radius: var(--radius);
-  padding: 25px;
+  padding: 24px;
   position: relative;
 }
 
 .close-btn {
   position: absolute;
-  top: 15px;
+  top: 14px;
   right: 18px;
   background: none;
   border: none;
@@ -307,14 +502,13 @@ body {
   background: var(--bg-light);
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 12px 15px;
-  margin: 15px 0;
-  font-size: 0.92rem;
+  padding: 12px 14px;
+  margin: 14px 0;
+  font-size: 0.9rem;
 }
 
-.booking-summary p {
-  margin-bottom: 5px;
-}
+.booking-summary p { margin-bottom: 4px; }
+.discount-text { color: #16a34a; }
 
 .total-line {
   margin-top: 8px;
@@ -324,22 +518,149 @@ body {
   color: var(--primary);
 }
 
-.form-group {
-  margin-bottom: 14px;
-}
-
+.form-group { margin-bottom: 13px; }
 .form-group label {
   display: block;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   font-weight: 600;
   margin-bottom: 5px;
 }
 
-.form-group input,
+.hint {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.form-group input[type="text"],
+.form-group input[type="tel"],
 .form-group textarea {
   width: 100%;
   padding: 10px;
   border: 1px solid var(--border);
   border-radius: 8px;
   font-size: 0.95rem;
+}
+
+.extras-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--bg-light);
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.checkbox-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+  font-weight: 400 !important;
+  cursor: pointer;
+}
+
+.promo-row {
+  display: flex;
+  gap: 8px;
+}
+
+.promo-msg {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.8rem;
+}
+
+/* QR Vaucher */
+.voucher-card {
+  max-width: 520px;
+  border-top: 6px solid var(--primary);
+}
+
+.voucher-header {
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.voucher-badge {
+  background: #dcfce7;
+  color: #15803d;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+
+.voucher-header h2 {
+  margin-top: 6px;
+}
+
+.voucher-body {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  background: var(--bg-light);
+  padding: 16px;
+  border-radius: 10px;
+  border: 1px dashed var(--border);
+  flex-wrap: wrap;
+}
+
+.qr-box {
+  background: var(--white);
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.voucher-details {
+  flex: 1;
+  font-size: 0.9rem;
+}
+
+.voucher-details p {
+  margin-bottom: 5px;
+}
+
+.mono-code {
+  font-family: monospace;
+  font-size: 1rem;
+  color: var(--primary);
+}
+
+.v-total {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-size: 1.05rem;
+  color: var(--primary);
+}
+
+.voucher-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+  justify-content: flex-end;
+}
+
+.lookup-result {
+  margin-top: 16px;
+  padding: 14px;
+  background: var(--bg-light);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+@media print {
+  body * { visibility: hidden; }
+  #printable-voucher, #printable-voucher * { visibility: visible; }
+  #printable-voucher {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    box-shadow: none;
+  }
+  .no-print { display: none !important; }
 }
