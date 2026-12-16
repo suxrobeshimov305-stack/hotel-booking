@@ -6,6 +6,7 @@
   <title>Silk Road Hotel — Onlayn bron qilish tizimi</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/ai-chat.css">
+  <link rel="stylesheet" href="css/enhancements.css">
   <!-- Firebase va QR-kod kutubxonalari -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -18,6 +19,11 @@
     <div class="container nav-content">
       <a href="index.html" class="logo">Silk Road <span>Hotel</span></a>
       <nav class="nav-actions">
+        <div class="lang-switcher" title="Tilni tanlash">
+          <button type="button" class="lang-btn active" data-lang="uz">UZ</button>
+          <button type="button" class="lang-btn" data-lang="ru">RU</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
         <button type="button" id="theme-toggle" class="theme-btn" title="Tungi / Kunduzgi rejim">🌙</button>
         <button type="button" id="currency-toggle" class="currency-btn" title="Valyutani almashtirish">
           UZS (so‘m)
@@ -105,6 +111,95 @@
 
     <div id="rooms-container" class="rooms-grid"></div>
   </main>
+
+  <!-- Tasdiqlangan mehmonlar sharhlari bo'limi -->
+  <section id="reviews-section" class="container reviews-section">
+    <div class="section-header">
+      <h2 id="reviews-heading">Tasdiqlangan mehmonlar sharhlari</h2>
+      <button type="button" id="open-review-modal-btn" class="btn-primary">✍️ Sharh qoldirish</button>
+    </div>
+
+    <div class="reviews-summary-bar">
+      <div class="overall-score-box">
+        <span class="big-score" id="overall-rating-score">5.0</span>
+        <div>
+          <div class="stars-gold">★★★★★</div>
+          <small id="overall-reviews-count" class="sub-text">Tasdiqlangan sharhlar asosida</small>
+        </div>
+      </div>
+      <p class="sub-text">Faqat haqiqiy <strong>Bron ID</strong> raqamiga ega mehmonlar baho qoldira oladi</p>
+    </div>
+
+    <div id="reviews-grid" class="reviews-grid"></div>
+  </section>
+
+  <!-- Interaktiv xarita va diqqatga sazovor joylargacha masofa -->
+  <section id="location-section" class="container location-section">
+    <div class="section-header">
+      <div>
+        <h2 id="location-heading">Joylashuv va diqqatga sazovor joylargacha masofa</h2>
+        <p class="sub-text" id="location-sub">Samarqand shahri markazida — asosiy tarixiy obidalarga bir necha daqiqalik yo‘l</p>
+      </div>
+    </div>
+
+    <div class="location-grid">
+      <div class="map-frame-wrap">
+        <iframe
+          title="Silk Road Hotel xaritada"
+          loading="lazy"
+          src="https://www.openstreetmap.org/export/embed.html?bbox=66.9550%2C39.6440%2C66.9950%2C39.6650&amp;layer=mapnik&amp;marker=39.6548%2C66.9756">
+        </iframe>
+        <div class="map-footer-bar">
+          <span>📍 Registon ko‘chasi, 45-uy, Samarqand</span>
+          <a id="open-gmaps-link" href="https://maps.google.com/?q=39.6548,66.9756" target="_blank" rel="noopener">
+            Google Maps'da ochish ↗
+          </a>
+        </div>
+      </div>
+
+      <div class="landmarks-list">
+        <div class="landmark-item">
+          <div class="landmark-info">
+            <strong>🕌 Registon maydoni</strong>
+            <span>Taksida ~4 daqiqa • Piyoda ~18 daqiqa</span>
+          </div>
+          <span class="landmark-badge">1.8 km</span>
+        </div>
+
+        <div class="landmark-item">
+          <div class="landmark-info">
+            <strong>🏛️ Go‘ri Amir maqbarasi</strong>
+            <span>Taksida ~3 daqiqa • Piyoda ~14 daqiqa</span>
+          </div>
+          <span class="landmark-badge">1.2 km</span>
+        </div>
+
+        <div class="landmark-item">
+          <div class="landmark-info">
+            <strong>🛍️ Bibixonim va Siyob bozori</strong>
+            <span>Taksida ~6 daqiqa</span>
+          </div>
+          <span class="landmark-badge">2.4 km</span>
+        </div>
+
+        <div class="landmark-item">
+          <div class="landmark-info">
+            <strong>✈️ Samarqand xalqaro aeroporti (SKD)</strong>
+            <span>Taksida ~12 daqiqa (Transfer mavjud)</span>
+          </div>
+          <span class="landmark-badge">6.5 km</span>
+        </div>
+
+        <div class="landmark-item">
+          <div class="landmark-info">
+            <strong>🚆 Samarqand temir yo‘l vokzali</strong>
+            <span>Taksida ~10 daqiqa</span>
+          </div>
+          <span class="landmark-badge">4.8 km</span>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- 1. Bron qilish modal oynasi -->
   <div id="booking-modal" class="modal hidden">
@@ -239,8 +334,45 @@
     </div>
   </div>
 
-  <script src="js/firebase-config.js"></script>
-  <script src="js/booking.js"></script>
-  <script src="js/ai-chat.js"></script>
+  <!-- 4. Tasdiqlangan sharh qoldirish oynasi -->
+  <div id="review-modal" class="modal hidden">
+    <div class="modal-content">
+      <button type="button" class="close-btn" data-close="review-modal">&times;</button>
+      <h2>Mehmonxona haqida sharh qoldirish</h2>
+      <p class="sub-text" style="margin-bottom: 14px;">
+        Soxta sharhlarni oldini olish uchun haqiqiy <strong>Bron ID</strong> raqamingizni kiriting
+      </p>
+
+      <form id="review-form">
+        <div class="form-group">
+          <label for="review-booking-id">Bron ID raqamingiz *</label>
+          <input type="text" id="review-booking-id" placeholder="Masalan: BK-48291" required>
+        </div>
+
+        <div class="form-group">
+          <label>Xizmat sifatini baholang *</label>
+          <div class="star-picker">
+            <button type="button" class="star-pick-btn active" data-star="1">★</button>
+            <button type="button" class="star-pick-btn active" data-star="2">★</button>
+            <button type="button" class="star-pick-btn active" data-star="3">★</button>
+            <button type="button" class="star-pick-btn active" data-star="4">★</button>
+            <button type="button" class="star-pick-btn active" data-star="5">★</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="review-comment-input">Taassurotlaringiz *</label>
+          <textarea id="review-comment-input" rows="3" placeholder="Xona tozaligi, nonushta va xizmat haqida fikringiz..." required></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary full-width">Sharhni e’lon qilish</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/firebase-config.js?v=3"></script>
+  <script src="js/booking.js?v=3"></script>
+  <script src="js/ai-chat.js?v=3"></script>
+  <script src="js/enhancements.js?v=3"></script>
 </body>
 </html>
