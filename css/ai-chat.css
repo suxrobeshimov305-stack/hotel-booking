@@ -1,0 +1,237 @@
+/* AI Chat suzuvchi tugmasi */
+.ai-chat-launcher {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 150;
+  background: linear-gradient(135deg, #1d4ed8, #2563eb);
+  color: #ffffff;
+  border: none;
+  border-radius: 50px;
+  padding: 13px 20px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  box-shadow: 0 10px 25px rgba(29, 78, 216, 0.35);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.ai-chat-launcher:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px rgba(29, 78, 216, 0.45);
+}
+
+.ai-online-dot {
+  width: 9px;
+  height: 9px;
+  background: #4ade80;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.25);
+}
+
+/* AI Chat oynasi */
+.ai-chat-window {
+  position: fixed;
+  right: 22px;
+  bottom: 82px;
+  z-index: 150;
+  width: calc(100vw - 32px);
+  max-width: 380px;
+  height: 500px;
+  max-height: 75vh;
+  background: var(--white);
+  color: var(--text-dark);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.ai-chat-header {
+  background: linear-gradient(135deg, #1e3a8a, #2563eb);
+  color: #ffffff;
+  padding: 14px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ai-header-info h3 {
+  font-size: 1rem;
+  margin-bottom: 2px;
+}
+
+.ai-header-info span {
+  font-size: 0.76rem;
+  opacity: 0.9;
+}
+
+.ai-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ai-icon-btn {
+  background: rgba(255, 255, 255, 0.16);
+  border: none;
+  color: #ffffff;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+
+.ai-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+/* API kalit kiritish paneli (ixtiyoriy) */
+.ai-settings-bar {
+  background: var(--bg-light);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 12px;
+  font-size: 0.8rem;
+}
+
+.ai-settings-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.ai-settings-row input {
+  flex: 1;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.8rem;
+}
+
+/* Xabarlar maydoni */
+.ai-chat-messages {
+  flex: 1;
+  padding: 14px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--bg-light);
+}
+
+.ai-msg {
+  max-width: 85%;
+  padding: 10px 13px;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  word-wrap: break-word;
+}
+
+.ai-msg-bot {
+  align-self: flex-start;
+  background: var(--white);
+  color: var(--text-dark);
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 4px;
+}
+
+.ai-msg-user {
+  align-self: flex-end;
+  background: var(--primary);
+  color: #ffffff;
+  border-bottom-right-radius: 4px;
+}
+
+.ai-book-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.ai-inline-book-btn {
+  background: var(--primary);
+  color: #ffffff;
+  border: none;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ai-inline-book-btn:hover {
+  background: var(--primary-hover);
+}
+
+/* Tezkor savol tugmalari */
+.ai-quick-prompts {
+  display: flex;
+  gap: 6px;
+  padding: 8px 12px;
+  overflow-x: auto;
+  background: var(--white);
+  border-top: 1px solid var(--border);
+}
+
+.ai-quick-prompts::-webkit-scrollbar {
+  height: 4px;
+}
+
+.ai-prompt-chip {
+  white-space: nowrap;
+  background: var(--bg-light);
+  color: var(--text-dark);
+  border: 1px solid var(--border);
+  padding: 5px 10px;
+  border-radius: 16px;
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+
+.ai-prompt-chip:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* Yozish maydoni */
+.ai-chat-form {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--white);
+  border-top: 1px solid var(--border);
+}
+
+.ai-chat-form input {
+  flex: 1;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  font-size: 0.88rem;
+}
+
+.ai-send-btn {
+  background: var(--primary);
+  color: #ffffff;
+  border: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ai-send-btn:hover {
+  background: var(--primary-hover);
+}
