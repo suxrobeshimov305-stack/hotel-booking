@@ -104,3 +104,21 @@ const DEFAULT_ROOMS = [
     amenities: ["Nonushta", "Jakuzi", "Balkon", "Wi-Fi"]
   }
 ];
+// Tungi / Kunduzgi rejimni boshqarish
+(function initThemeToggle() {
+  const savedTheme = localStorage.getItem("hotel_theme") || "light";
+  document.documentElement.setAttribute("data-theme", savedTheme);
+
+  const themeBtn = document.getElementById("theme-toggle");
+  if (!themeBtn) return;
+
+  themeBtn.textContent = savedTheme === "dark" ? "☀️" : "🌙";
+
+  themeBtn.addEventListener("click", () => {
+    const current = document.documentElement.getAttribute("data-theme");
+    const next = current === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    localStorage.setItem("hotel_theme", next);
+    themeBtn.textContent = next === "dark" ? "☀️" : "🌙";
+  });
+})();
