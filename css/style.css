@@ -664,3 +664,82 @@ body {
   }
   .no-print { display: none !important; }
 }
+/* Tungi / Kunduzgi rejim tugmasi */
+.theme-btn {
+  background: var(--bg-light);
+  border: 1px solid var(--border);
+  color: var(--text-dark);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.2s;
+}
+
+.theme-btn:hover {
+  transform: scale(1.08);
+}
+
+/* Tungi rejim (Dark Mode) ranglari */
+[data-theme="dark"] {
+  --primary: #3b82f6;
+  --primary-hover: #60a5fa;
+  --bg-light: #0f172a;
+  --text-dark: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #334155;
+  --white: #1e293b;
+}
+
+[data-theme="dark"] .hero {
+  background: linear-gradient(135deg, #090d16, #1e3a8a);
+}
+
+[data-theme="dark"] input,
+[data-theme="dark"] select,
+[data-theme="dark"] textarea {
+  background-color: #0f172a;
+  color: #f1f5f9;
+  border-color: #334155;
+}
+
+[data-theme="dark"] input[type="date"] {
+  color-scheme: dark;
+}
+
+[data-theme="dark"] .currency-btn {
+  background: rgba(59, 130, 246, 0.16);
+  border-color: #3b82f6;
+}
+
+[data-theme="dark"] .status-badge {
+  background: rgba(59, 130, 246, 0.2);
+  color: #93c5fd;
+}
+
+[data-theme="dark"] .tile-free {
+  background: rgba(22, 163, 74, 0.18);
+  border-color: #22c55e;
+  color: #86efac;
+}
+
+[data-theme="dark"] .tile-booked {
+  background: rgba(220, 38, 38, 0.18);
+  border-color: #ef4444;
+  color: #fca5a5;
+}
+
+[data-theme="dark"] .tile-clean {
+  background: rgba(217, 119, 6, 0.18);
+  border-color: #f59e0b;
+  color: #fcd34d;
+}
+
+/* QR-kod har doim oq fonda qoladi (skaner oson o'qishi uchun) */
+[data-theme="dark"] .qr-box {
+  background: #ffffff;
+}
