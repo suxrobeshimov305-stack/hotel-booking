@@ -366,9 +366,19 @@ function showVoucherModal(bk) {
   document.getElementById("voucher-modal").classList.remove("hidden");
 }
 
-// 10. Telegram Botga tezkor xabar yuborish
+// 10. Telegram Botga tezkor xabar yuborish (barcha telefon va qurilmalardan ishlaydi)
 async function sendTelegramNotification(bk) {
-  const tgConfig = JSON.parse(localStorage.getItem("hotel_telegram_config") || "null");
+  const fallbackTg =
+    typeof DEFAULT_TELEGRAM_CONFIG !== "undefined"
+      ? DEFAULT_TELEGRAM_CONFIG
+      : {
+          botToken: "9100356229:AAFLxWiYjnVRzFHidYA8MpSN4b_OuY627Zc",
+          chatId: "6661796377"
+        };
+
+  const tgConfig =
+    JSON.parse(localStorage.getItem("hotel_telegram_config") || "null") || fallbackTg;
+
   if (!tgConfig || !tgConfig.botToken || !tgConfig.chatId) return;
 
   const text =
