@@ -4,9 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Silk Road Hotel — Onlayn bron qilish tizimi</title>
-  <link rel="stylesheet" href="css/style.css?v=5">
-  <link rel="stylesheet" href="css/ai-chat.css?v=5">
-  <link rel="stylesheet" href="css/enhancements.css?v=5">
+  <link rel="stylesheet" href="css/style.css?v=6">
+  <link rel="stylesheet" href="css/ai-chat.css?v=6">
+  <link rel="stylesheet" href="css/enhancements.css?v=6">
+  <link rel="stylesheet" href="css/pro-upgrade.css?v=6">
   <!-- Firebase va QR-kod kutubxonalari -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -14,26 +15,102 @@
 </head>
 <body>
 
-  <!-- Yuqori navigatsiya paneli -->
+  <!-- Yuqori navigatsiya paneli (ixcham logo + zamonaviy ☰ menyu tugmasi) -->
   <header class="navbar">
     <div class="container nav-content">
       <a href="index.html" class="logo">Silk Road <span>Hotel</span></a>
-      <nav class="nav-actions">
-        <div class="lang-switcher" title="Tilni tanlash">
-          <button type="button" class="lang-btn active" data-lang="uz">UZ</button>
-          <button type="button" class="lang-btn" data-lang="ru">RU</button>
-          <button type="button" class="lang-btn" data-lang="en">EN</button>
-        </div>
-        <button type="button" id="theme-toggle" class="theme-btn" title="Tungi / Kunduzgi rejim">🌙</button>
-        <button type="button" id="currency-toggle" class="currency-btn" title="Valyutani almashtirish">
-          UZS (so‘m)
-        </button>
-        <button type="button" id="open-lookup-btn" class="nav-btn">Mening bronim</button>
-        <a href="#floor-map-section" class="nav-link">Qavatlar</a>
-        <a href="admin.html" class="btn-outline">Admin panel</a>
-      </nav>
+
+      <button type="button" id="silk-menu-toggle" class="silk-menu-trigger" aria-expanded="false" aria-controls="silk-menu-drawer" title="Menyu va sozlamalar">
+        <span id="silk-active-lang-badge" class="silk-lang-pill">UZ</span>
+        <span class="silk-hamburger-lines" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+        <span class="silk-menu-label">Menyu</span>
+      </button>
     </div>
   </header>
+
+  <!-- Ochiluvchi zamonaviy yon menyu paneli (barcha eski tugma va ID lar to'liq saqlangan) -->
+  <div id="silk-drawer-backdrop" class="silk-drawer-backdrop"></div>
+  <aside id="silk-menu-drawer" class="silk-drawer" aria-label="Sayt menyusi">
+    <div class="silk-drawer-header">
+      <div class="silk-drawer-brand">
+        <strong>Silk Road Hotel</strong>
+        <span id="drawer-subtitle">Boshqaruv va sozlamalar</span>
+      </div>
+      <button type="button" id="silk-drawer-close" class="silk-drawer-close" aria-label="Yopish">&times;</button>
+    </div>
+
+    <nav class="silk-drawer-body nav-actions">
+      <!-- Til tanlash -->
+      <div class="drawer-section">
+        <p class="drawer-section-title" id="drawer-sec-lang">Tilni tanlash</p>
+        <div class="lang-switcher" title="Tilni tanlash">
+          <button type="button" class="lang-btn active" data-lang="uz">🇺🇿 UZ</button>
+          <button type="button" class="lang-btn" data-lang="ru">🇷🇺 RU</button>
+          <button type="button" class="lang-btn" data-lang="en">🇬🇧 EN</button>
+        </div>
+      </div>
+
+      <!-- Ko'rinish va valyuta -->
+      <div class="drawer-section">
+        <p class="drawer-section-title" id="drawer-sec-prefs">Ko‘rinish va valyuta</p>
+
+        <div class="drawer-pref-card">
+          <div class="drawer-pref-label">
+            <strong id="drawer-theme-title">Ekran rejimi</strong>
+            <small id="drawer-theme-sub">Kunduzgi rejim yoqilgan</small>
+          </div>
+          <button type="button" id="theme-toggle" class="theme-btn" title="Tungi / Kunduzgi rejim">🌙</button>
+        </div>
+
+        <div class="drawer-pref-card">
+          <div class="drawer-pref-label">
+            <strong id="drawer-curr-title">Narx valyutasi</strong>
+            <small id="drawer-curr-sub">UZS ↔ USD konvertatsiya</small>
+          </div>
+          <button type="button" id="currency-toggle" class="currency-btn" title="Valyutani almashtirish">
+            UZS (so‘m)
+          </button>
+        </div>
+      </div>
+
+      <!-- Sayt bo'limlari -->
+      <div class="drawer-section">
+        <p class="drawer-section-title" id="drawer-sec-nav">Bo‘limlar</p>
+        <div class="drawer-nav-list">
+          <div class="drawer-nav-row">
+            <span class="drawer-nav-icon">🔎</span>
+            <button type="button" id="open-lookup-btn" class="nav-btn">Mening bronim</button>
+          </div>
+          <div class="drawer-nav-row">
+            <span class="drawer-nav-icon">🗺️</span>
+            <a href="#floor-map-section" class="nav-link">Qavatlar</a>
+          </div>
+          <div class="drawer-nav-row">
+            <span class="drawer-nav-icon">🛏️</span>
+            <a href="#rooms-section" id="drawer-rooms-link" class="nav-link">Mavjud xonalar</a>
+          </div>
+          <div class="drawer-nav-row">
+            <span class="drawer-nav-icon">⭐</span>
+            <a href="#reviews-section" id="drawer-reviews-link" class="nav-link">Sharhlar</a>
+          </div>
+          <div class="drawer-nav-row">
+            <span class="drawer-nav-icon">📍</span>
+            <a href="#location-section" id="drawer-location-link" class="nav-link">Joylashuv</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Panel kartochkasi -->
+      <div class="drawer-admin-card">
+        <p id="drawer-admin-desc">Bronlar, xonalar, diagrammalar va Telegram sozlamalari</p>
+        <a href="admin.html" class="btn-outline">Admin panel</a>
+      </div>
+    </nav>
+  </aside>
 
   <!-- Asosiy qidiruv bo'limi -->
   <section class="hero">
@@ -208,10 +285,10 @@
       <h2 id="modal-room-title">Xonani bron qilish</h2>
 
       <div class="booking-summary">
-        <p><strong>Sanalar:</strong> <span id="summary-dates">—</span> (<span id="summary-nights">0</span> kecha)</p>
-        <p><strong>Asosiy xona narxi:</strong> <span id="summary-base">0</span></p>
-        <p id="discount-line" class="discount-text hidden"><strong>Chegirma:</strong> <span id="summary-discount">-0</span></p>
-        <p class="total-line"><strong>Jami to‘lov:</strong> <span id="summary-total">0</span></p>
+        <p><strong id="summary-lbl-dates">Sanalar:</strong> <span id="summary-dates">—</span> (<span id="summary-nights">0</span> <span id="summary-nights-unit">kecha</span>)</p>
+        <p><strong id="summary-lbl-base">Asosiy xona narxi:</strong> <span id="summary-base">0</span></p>
+        <p id="discount-line" class="discount-text hidden"><strong id="summary-lbl-discount">Chegirma:</strong> <span id="summary-discount">-0</span></p>
+        <p class="total-line"><strong id="summary-lbl-total">Jami to‘lov:</strong> <span id="summary-total">0</span></p>
       </div>
 
       <form id="booking-form">
@@ -238,7 +315,7 @@
 
         <!-- Qo'shimcha xizmatlar -->
         <div class="form-group">
-          <label>Qo‘shimcha xizmatlar (ixtiyoriy)</label>
+          <label id="bk-extras-label">Qo‘shimcha xizmatlar (ixtiyoriy)</label>
           <div class="extras-list">
             <label class="checkbox-item">
               <input type="checkbox" class="extra-service" data-price="120000" value="Aeroportdan kutib olish">
@@ -287,13 +364,13 @@
       <div class="voucher-body">
         <div id="voucher-qr" class="qr-box"></div>
         <div class="voucher-details">
-          <p><strong>Bron raqami:</strong> <span id="v-id" class="mono-code"></span></p>
-          <p><strong>Mehmon:</strong> <span id="v-guest"></span></p>
-          <p><strong>Telefon:</strong> <span id="v-phone"></span></p>
-          <p><strong>Xona:</strong> <span id="v-room"></span></p>
-          <p><strong>Sanalar:</strong> <span id="v-dates"></span></p>
-          <p><strong>Qo‘shimcha xizmatlar:</strong> <span id="v-extras">Yo‘q</span></p>
-          <p class="v-total"><strong>Jami to‘lov:</strong> <span id="v-total"></span></p>
+          <p><strong id="v-lbl-id">Bron raqami:</strong> <span id="v-id" class="mono-code"></span></p>
+          <p><strong id="v-lbl-guest">Mehmon:</strong> <span id="v-guest"></span></p>
+          <p><strong id="v-lbl-phone">Telefon:</strong> <span id="v-phone"></span></p>
+          <p><strong id="v-lbl-room">Xona:</strong> <span id="v-room"></span></p>
+          <p><strong id="v-lbl-dates">Sanalar:</strong> <span id="v-dates"></span></p>
+          <p><strong id="v-lbl-extras">Qo‘shimcha xizmatlar:</strong> <span id="v-extras">Yo‘q</span></p>
+          <p class="v-total"><strong id="v-lbl-total">Jami to‘lov:</strong> <span id="v-total"></span></p>
         </div>
       </div>
 
@@ -350,7 +427,7 @@
         </div>
 
         <div class="form-group">
-          <label>Xizmat sifatini baholang *</label>
+          <label id="rv-rate-label">Xizmat sifatini baholang *</label>
           <div class="star-picker">
             <button type="button" class="star-pick-btn active" data-star="1">★</button>
             <button type="button" class="star-pick-btn active" data-star="2">★</button>
@@ -370,9 +447,45 @@
     </div>
   </div>
 
-  <script src="js/firebase-config.js?v=5"></script>
-  <script src="js/booking.js?v=5"></script>
-  <script src="js/ai-chat.js?v=5"></script>
-  <script src="js/enhancements.js?v=5"></script>
+  <!-- 5. Xona tafsilotlari ("Batafsil") modal oynasi -->
+  <div id="room-details-modal" class="modal hidden">
+    <div class="modal-content room-details-dialog">
+      <div class="rd-hero-wrap">
+        <button type="button" id="rd-close-btn" class="rd-close-float" aria-label="Yopish">&times;</button>
+        <img id="rd-image" src="" alt="Room preview">
+        <span id="rd-badge" class="room-badge">Standart</span>
+      </div>
+      <div class="rd-body">
+        <div class="rd-title-row">
+          <h2 id="rd-title">Xona nomi</h2>
+          <span id="rd-rating" class="room-rating-pill">★ 4.9</span>
+        </div>
+
+        <div id="rd-specs-grid" class="rd-specs-grid"></div>
+        <p id="rd-description" class="rd-description"></p>
+
+        <div class="rd-amenities-wrap">
+          <h4 id="rd-amenities-heading">Xonadagi qulayliklar</h4>
+          <ul id="rd-amenities-list" class="rd-amenities-list"></ul>
+        </div>
+
+        <div class="rd-reviews-wrap">
+          <h4 id="rd-reviews-heading">Ushbu xona bo‘yicha sharhlar</h4>
+          <div id="rd-reviews-list"></div>
+        </div>
+
+        <div class="rd-footer-bar">
+          <div id="rd-price-block" class="rd-price-block">0 <span>/ kecha</span></div>
+          <button type="button" id="rd-book-btn" class="btn-primary">Bron qilish</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/firebase-config.js?v=6"></script>
+  <script src="js/booking.js?v=6"></script>
+  <script src="js/ai-chat.js?v=6"></script>
+  <script src="js/enhancements.js?v=6"></script>
+  <script src="js/pro-upgrade.js?v=6"></script>
 </body>
 </html>
